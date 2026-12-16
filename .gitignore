@@ -1,0 +1,9 @@
+dist/
+.DS_Store
+node_modules/
+*.mp4
+*.webm
+*.tcx
+*.gpx
+# synthetic test fixtures (runners A-D) are allowed
+!tests/fixtures/*.tcx

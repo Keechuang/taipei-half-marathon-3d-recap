@@ -1,0 +1,14 @@
+{
+  "name": "taipei-half-marathon-3d-recap",
+  "version": "1.0.0",
+  "description": "Taipei Half Marathon 3D recap: zero-dependency, single-file offline web app",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node scripts/build.mjs && node --test tests/*.test.mjs"
+  }
+}
