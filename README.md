@@ -7,6 +7,24 @@
 
 ---
 
+## 📸 畫面預覽
+
+| 市府起跑・並肩黃金獵犬配速員 | 沿線經典地標・麥帥一橋 |
+| :---: | :---: |
+| ![市府起跑與黃金獵犬配速員](docs/images/start-with-pacer.png) | ![麥帥一橋沿線地標](docs/images/landmark-bridge.png) |
+
+| 雙人並肩超越・3D 即時跟拍 | 終點衝線・摸頭慶祝互動 |
+| :---: | :---: |
+| ![雙人並肩超越 3D 跟拍](docs/images/dual-overtake.png) | ![終點衝線與黃金獵犬摸頭慶祝](docs/images/finish-pet-pacer.png) |
+
+### 🏆 完賽紀念圖卡與 14 秒 IG 限動短片
+
+| 橫式完賽紀念照（1280×720 PNG） | IG 限動直式圖卡（1080×1920 PNG） | 14 秒 IG 限動短片預覽（MP4） |
+| :---: | :---: | :---: |
+| <img src="docs/images/finish-card-landscape.png" alt="橫式完賽紀念照" width="460" /> | <img src="docs/images/finish-card-story.png" alt="IG 限動直式圖卡" width="210" /> | <img src="docs/images/story-video-preview.gif" alt="14 秒 IG 限動短片預覽" width="210" /> |
+
+---
+
 ## ✨ 功能亮點
 
 - **⌚ 支援各品牌跑錶匯出之 TCX / GPX（1–4 人同場對決）**
