@@ -17,6 +17,10 @@
 | :---: | :---: |
 | ![雙人並肩超越 3D 跟拍](docs/images/dual-overtake.png) | ![終點衝線與黃金獵犬摸頭慶祝](docs/images/finish-pet-pacer.png) |
 
+| 個人精華・配速變化與配速犬交錯數據回顧（動畫） | 多人全場精華・路線軌跡即時推進回顧（動畫） |
+| :---: | :---: |
+| ![個人精華數據回顧動畫](docs/images/personal-pace-recap.gif) | ![多人全場路線地圖回顧動畫](docs/images/multi-runner-map-recap.gif) |
+
 ### 🏆 完賽紀念圖卡與 14 秒 IG 限動短片
 
 | 橫式完賽紀念照（1280×720 PNG） | IG 限動直式圖卡（1080×1920 PNG） | 14 秒 IG 限動短片預覽（MP4） |
