@@ -878,7 +878,7 @@ function create(runner,course,minutes,matcher=globalThis.MapMatcher){
   const s=Math.min(total,total*elapsed/goal);
   const runnerS=locate(t),gap=runnerS==null?null:runnerS-s;
   const delta=runnerS==null?null:Math.round(goal*runnerS/total-elapsed);
-  return {s,runnerS,gap,delta,point:course.pointAtS(s),waiting:t<start,done:elapsed>=goal,
+  return {s,runnerS,gap,delta,goal,elapsed,point:course.pointAtS(s),waiting:t<start,done:elapsed>=goal,
    finished:finish!=null&&t>=finish,stopped:finish==null&&t>=end};
  }
  const seconds=Math.round(goal/total);
@@ -944,6 +944,10 @@ function caption(state){
  if(state.delta==null)return '暫無賽道進度';
  if(state.stopped)return '紀錄結束 · 未完賽';
  if(!state.finished&&Math.abs(state.delta)<1000)return '與配速員同步';
+ // Subtract the same whole seconds shown on the finish card. Keep raw delta for motion.
+ if(state.finished&&Number.isFinite(state.elapsed)){
+  state={...state,delta:state.goal-1000*Math.floor(state.elapsed/1000)};
+ }
  if(state.finished&&state.delta===0)return '準時達標！';
  const label=state.finished?(state.delta>0?'達標 · 快 ':'比目標慢 '):(state.delta>0?'跑者領先 ':'跑者落後 ');
  return label+(Math.abs(state.delta)<1000?'不到 1 秒':hms(state.delta));

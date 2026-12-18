@@ -266,6 +266,11 @@ globalThis.PersonalRouteFilm = (() => {
     c.textAlign='right';text(c,'平均配速  '+s.pace,986,1643,34,muted,680,430);
     return canvas;
   }
+  function finishMetrics(s,compact){
+    const items=[['過線間里程',s.distance],['平均配速',s.pace.replace(/^(\d):/,'0$1:').replace(' /km','/km')]];
+    if(s.hr!=='—')items.push(['平均心率',s.hr]);
+    return items.map(([key,value],i)=>[48+i*(compact?211:275)*(items.length===2?1.4:1),key,value]);
+  }
   function souvenir(c,p,beat){
     const s=p.summary;
     box(c,0,0,W,H,'#102e34');box(c,0,0,W,7,gold);
@@ -278,7 +283,7 @@ globalThis.PersonalRouteFilm = (() => {
     text(c,'黃金獵犬配速員  /  目標時間',70,369,18,muted);
     text(c,GoldenPacer.hms(p.pacer.goal),68,419,38,paper,790);
     text(c,GoldenPacer.caption(p.pacer.state),303,416,26,gold,740,284);
-    [[48,'過線間里程',s.distance],[265,'平均配速',s.pace],[470,'平均心率',s.hr]].forEach(([x,label,v])=>{
+    finishMetrics(s,true).forEach(([x,label,v])=>{
       text(c,label,x,505,19,muted);text(c,v,x,549,27,paper,760,180);
     });
     box(c,48,588,559,2,'#426366');
@@ -322,7 +327,7 @@ globalThis.PersonalRouteFilm = (() => {
       text(c,complete?'完賽時間':'紀錄用時',48,263,20,muted);
       text(c,complete?s.finish:s.recorded,48,340,76,paper,800,760);
       box(c,48,381,768,2,'#45616a');
-      [[48,complete?'過線間里程':'紀錄里程',s.distance],[317,'平均配速',s.pace],[599,'平均心率',s.hr]].forEach(([x,key,value])=>{
+      finishMetrics(s,false).forEach(([x,key,value])=>{
         text(c,key,x,427,20,muted);text(c,value,x,470,29,paper,750,247);
       });
       text(c,'起點過線　'+s.start+'　 /　 終點過線　'+s.end,48,539,22,muted);

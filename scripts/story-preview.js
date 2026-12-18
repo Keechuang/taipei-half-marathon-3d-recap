@@ -3,10 +3,9 @@
 function storyPreview(index,minutes){
  const r=runners[index],p=GoldenPacer.create(r,course,minutes),s=summarizeRunner(r);
  if((minutes&&!p)||!Number.isFinite(s.elapsed))throw Error('需要完整的起終點紀錄');
- if(p)GoldenPacer.attach(p,THREE);
  const end=r.finish.crossed,view=get3DView(),date=new Date(end+28800000).toISOString().slice(0,10).replaceAll('-','.');
  if(!view)throw Error('無法啟用 3D 畫面');
- if(p)p.state=p.at(end);
+ if(p){GoldenPacer.attach(p,THREE);p.state=p.at(end)}
  const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1920;
  const c=canvas.getContext('2d'),white='#fff8e9',gold='#ffcf68',mint='#b9ded6',navy='#0b303a';
  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};

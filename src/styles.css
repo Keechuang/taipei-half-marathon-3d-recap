@@ -62,3 +62,15 @@
 .gear-options{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 14px}.names .gear-options label{display:flex;align-items:center}.names .gear-options input{width:auto;margin:0}
 
 .award-head canvas.mascot{width:44px;height:44px;transform:none;background:none}
+
+#keepsakes{width:100%;background:#edf6f3;border-radius:9px;padding:14px;display:grid;gap:12px;color:var(--teal)}
+#keepsakes[hidden]{display:none}
+.giftRow,#pacerOptions:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#giftRunner{max-width:min(46vw,260px)}
+#giftDialog{width:min(94vw,1050px);border:0;border-radius:16px;color:var(--teal);padding:20px;max-height:94dvh}
+#giftDialog::backdrop{background:#082d36bd}
+#giftDialog .giftRow{justify-content:space-between;margin-bottom:16px;overflow-wrap:anywhere}
+.giftGrid{display:grid;grid-template-columns:2fr 1fr;gap:20px;text-align:center;align-items:center}
+.giftGrid img{width:100%;max-height:70vh;object-fit:contain;display:block;border-radius:6px}
+.giftGrid a{display:inline-block;font-weight:700;padding:12px 0}
+@media(max-width:720px){.giftGrid{grid-template-columns:1fr}.giftRow button{flex:auto}#giftDialog{padding:12px}#giftDialog .giftRow{position:sticky;top:-12px;background:white;padding:6px 0}#giftClose{flex:none}#pacerOptions label{flex-wrap:wrap}}

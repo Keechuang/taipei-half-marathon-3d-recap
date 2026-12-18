@@ -43,6 +43,7 @@ const MODULE_FILES = [
   'src/modules/landmark-scenes.js',
   'src/modules/broadcast-graphics.js',
   'src/modules/personal-film-plan.js',
+  'src/modules/pace-chart.js',
   'src/modules/personal-route-film.js',
   'src/modules/golden-pacer.js',
   'scripts/story-preview.js',

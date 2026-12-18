@@ -2015,7 +2015,9 @@ function setup(list,demoMode){
  route=course.route.map(pair=>tile(...pair));
  $('referenceCredit').hidden=course===demoCourse;
  endFieldPreview();
- ++importVersion;stop();leaveReel();resetFilmDownload();runners=list;isDemo=demoMode;selected=-1;resultsAt=null;resultsVisible(false);shownMomentKey='';$('momentLayer').replaceChildren();
+ ++importVersion;stop();leaveReel();resetFilmDownload();runners=list;
+ $('giftRunner').replaceChildren(...list.map((r,i)=>new Option(r.name+(r.bib?' · '+r.bib:''),i)));
+ isDemo=demoMode;selected=-1;resultsAt=null;resultsVisible(false);shownMomentKey='';$('momentLayer').replaceChildren();
  for(const runner of runners){
   runner.startPass=findStart(runner.points);
   runner.finish=findFinish(runner.points);
@@ -2147,7 +2149,9 @@ function drawMap(states,fix){
 }
 function render(){
  if(!film){
-  const r=runners[selected];
+  if(selected>=0&&!previewJob&&!reel?.field&&+$('giftRunner').value!==selected)$('giftRunner').value=String(selected);
+  syncGifts();
+  const r=runners[+$('giftRunner').value];
   $('bibHint').textContent=r?(r.bib?'號碼布 '+r.bib:'未填號碼布，胸前將留白'):'請先選擇跑者';
  }
  const view=reelView(now);currentDuel=view.duel;currentPeak=view.peak;
@@ -2297,12 +2301,89 @@ $('files').onchange=async e=>{
 };
 let film=null,filmURL='';
 const filmTypes=['video/mp4;codecs=avc1.42E01E','video/webm;codecs=vp9','video/webm;codecs=vp8','video/mp4','video/webm'];
-let storyURL='';
+let storyURL='',giftKey=null;
+function giftSpec(){
+ const owner=+$('giftRunner').value,r=runners[owner],minutes=+$('pacerGoal').value;
+ const ready=Number.isFinite(r?.startPass?.crossed)&&r.finish?.crossed>r.startPass.crossed;
+ return {owner,r,minutes,ready};
+}
+function clearStory(){
+ if(storyURL)URL.revokeObjectURL(storyURL);
+ storyURL='';$('storyVideo').hidden=true;$('storyVideo').removeAttribute('href');
+}
+function syncGifts(){
+ const {owner,r,minutes,ready}=giftSpec();
+ const key=owner+'-'+minutes;
+ if(giftKey===key&&$('giftRunner').disabled===!!film)return;
+ if(giftKey!==key){
+  if(giftKey!==null){
+   if(filmURL&&$('filmMode').value!=='runner')clearGiftDownloads();
+   else resetFilmDownload();
+  }
+  giftKey=key;
+ }
+ $('giftRunner').disabled=!!film;
+ for(const id of ['giftWide','giftTall','giftPreview','storyMake'])$(id).disabled=!!film||!ready;
+ $('giftHint').textContent=ready?'可直接下載或製作短片，無需先匯出完整影片。':
+  !r?'請選擇跑者。':'缺少完整起終點過線紀錄，無法製作完賽紀念照與短片。';
+}
+function giftBase(r,minutes){
+ return ('Taipei Marathon-'+r.name+(r.bib?'-'+r.bib:'')+(minutes?'-配速員'+minutes+'分':'')+'-'+localISO(r.finish.crossed).slice(0,10)).replace(/[/\\:*?"<>|]/g,'_');
+}
+function stillCards(owner,minutes){
+ const art=runnerMapArt(owner),view=get3DView();
+ if(!view)throw Error('無法啟用 3D 畫面');
+ const pacer=GoldenPacer.create(runners[owner],course,minutes);
+ if(minutes&&!pacer)throw Error('無法建立配速員');
+ try{
+  if(pacer){
+   GoldenPacer.attach(pacer,THREE);
+   pacer.state=pacer.at(art.finishCross);
+   art.pacer=pacer;art.photo=GoldenPacer.photoBeat(1);
+   art.portrait=view.finishPhoto(owner,pacer,art.photo);
+  }else art.portrait=view.finishPortrait(owner);
+  if(!art.portrait)throw Error('無法取得完賽人物');
+  const wide=document.createElement('canvas');wide.width=1280;wide.height=720;
+  PersonalRouteFilm.draw(wide.getContext('2d'),art,'outro',1);
+  return [wide,PersonalRouteFilm.story(art)];
+ }finally{pacer?.dispose?.();render()}
+}
+function showGifts(download){
+ const {owner,r,minutes,ready}=giftSpec();
+ if(film||!ready)return;
+ try{
+  if(!$('wideSave').hasAttribute('href')||!$('tallSave').hasAttribute('href')){
+   const cards=stillCards(owner,minutes);
+   const base=giftBase(r,minutes);
+   for(const [i,id] of ['wide','tall'].entries()){
+    const a=$(id+'Save');
+    a.href=cards[i].toDataURL('image/png');a.download=base+(i?'-直式':'-橫式')+'.png';
+    $(id+'Image').src=a.href;
+   }
+  }
+  if(download)$(download+'Save').click();
+  else{
+   $('giftTitle').textContent=r.name+' · 完賽紀念照'+(minutes?' · 配速員 '+minutes+' 分':'');
+   $('giftDialog').showModal();
+  }
+ }catch(err){$('filmStatus').textContent='紀念照未完成。'+err.message}
+}
+$('giftClose').onclick=()=>$('giftDialog').close();
+$('giftRunner').onchange=()=>{endFieldPreview();selectRunner(+$('giftRunner').value)};
+$('pacerGoal').onchange=syncGifts;
+$('giftWide').onclick=()=>showGifts('wide');
+$('giftTall').onclick=()=>showGifts('tall');
+$('giftPreview').onclick=()=>showGifts();
+$('storyMake').onclick=()=>{
+ const {owner,r,minutes,ready}=giftSpec();
+ if(!film&&ready){endFieldPreview();exportStory(owner,minutes,giftBase(r,minutes))}
+};
 async function exportStory(owner,minutes,base){
  if(film)return;
- const button=$('storyMake'),link=$('storyVideo');
+ clearStory();
+ const link=$('storyVideo');
  const job={offline:true,cancelled:false,stopping:false};
- film=job;stop();leaveReel();filmControls(true);$('filmPause').hidden=true;button.disabled=true;
+ film=job;stop();leaveReel();filmControls(true);$('filmPause').hidden=true;
  let clip;
  try{
   $('filmStatus').textContent='正在製作 IG 直式短片…';
@@ -2319,12 +2400,12 @@ async function exportStory(owner,minutes,base){
   });
   if(job.cancelled)throw Error('取消');
   storyURL=URL.createObjectURL(result.blob);link.href=storyURL;
-  link.download=base+'-IG限時動態.mp4';link.hidden=false;button.hidden=true;link.click();
+  link.download=base+'-IG限時動態.mp4';link.hidden=false;link.click();
   $('filmStatus').textContent='IG 短片已產生 · 14 秒 · 若瀏覽器阻擋多檔下載，請點選下方連結。';
  }catch(err){
-  $('filmStatus').textContent=job.cancelled?'已取消直式短片，個人影片仍可下載。':'直式短片未完成。'+err.message;
+  $('filmStatus').textContent=job.cancelled?'已取消直式短片。':'直式短片未完成。'+err.message;
  }finally{
-  clip?.dispose();film=null;filmControls(false);button.disabled=false;render();
+  clip?.dispose();film=null;filmControls(false);render();
  }
 }
 function offerFinishCards(job,link){
@@ -2332,7 +2413,7 @@ function offerFinishCards(job,link){
  if(!personal||personal.field||!Number.isFinite(art?.finishCross)||!Number.isFinite(art.summary.elapsed))return;
  const base=link.download.slice(0,link.download.lastIndexOf('.'));
  const minutes=personal.pacer?.minutes??0,owner=personal.owner;
- $('storyMake').hidden=false;$('storyMake').onclick=()=>exportStory(owner,minutes,base);
+ $('giftRunner').value=String(owner);syncGifts();
  function offer(id,canvas,suffix,automatic){
   const a=$(id);
   a.href=canvas.toDataURL('image/png');
@@ -2349,19 +2430,25 @@ function offerFinishCards(job,link){
  }
  if($('includeStory').checked)return exportStory(owner,minutes,base);
 }
-function resetFilmDownload(){
- if(storyURL)URL.revokeObjectURL(storyURL);storyURL='';
- $('storyMake').hidden=true;$('storyMake').onclick=null;
+function clearGiftDownloads(){
+ clearStory();giftKey=null;
+ for(const id of ['wide','tall']){
+  $(id+'Image').removeAttribute('src');
+  $(id+'Save').removeAttribute('href');
+ }
  for(const id of ['cardDownload','storyDownload','storyVideo']){
   const a=$(id);a.hidden=true;a.removeAttribute('href');a.removeAttribute('download');
  }
+}
+function resetFilmDownload(){
+ clearGiftDownloads();
  if(filmURL)URL.revokeObjectURL(filmURL);filmURL='';
  $('filmDownload').hidden=true;$('filmDownload').removeAttribute('href');$('filmStatus').textContent='';
 }
 function filmControls(active){
  for(const el of document.querySelectorAll('.top,.grid,.timeline'))el.inert=active;
- for(const id of ['filmMode','filmSpeed','pacerGoal','includeStory','storyMake'])$(id).disabled=active;
- if(!active)syncFilmSpeed();
+ for(const id of ['filmMode','filmSpeed','pacerGoal','includeStory'])$(id).disabled=active;
+ syncGifts();if(!active)syncFilmSpeed();
  $('filmStart').hidden=active;$('filmPause').hidden=!active;$('filmCancel').hidden=!active;
  $('filmPause').textContent='暫停錄製';
 }
@@ -2601,13 +2688,18 @@ function runnerFilmPlan(runner,owner,pacer){
   return shots.map(shot=>shot.duel?shot:{...shot,event:segment.event});
  });
  if(pacer)GoldenPacer.insertExchanges(segments,pacer,runner.points.at(-1)[0]);
- // Preserve the full opening and result card when two duels compete for screen time.
+ // Keep the chart and souvenir readable within the existing personal film budget.
+ const chart=PaceChart.prepare(runner,pacer&&runner.finish?.crossed?GoldenPacer.exchanges(pacer,runner.finish.crossed):[]);
+ const endCard=segments.at(-1);
+ if(chart&&endCard.phase==='outro'){
+  segments.splice(-1,0,{phase:'paceChart',chart,from:endCard.from,to:endCard.from,frames:270});
+ }
  const limit=119*30;
  const total=segments.reduce((sum,s)=>sum+s.frames,0);
  if(total>limit){
-  const fixed=segments[0].frames+segments.at(-1).frames;
+  const fixed=segments[0].frames+endCard.frames+(chart?270:0);
   const factor=(limit-fixed)/(total-fixed);
-  for(const s of segments.slice(1,-1))s.frames=Math.max(1,Math.floor(s.frames*factor));
+  for(const s of segments.slice(1,-1))if(!s.chart)s.frames=Math.max(1,Math.floor(s.frames*factor));
  }
  return {segments,totalFrames:segments.reduce((sum,s)=>sum+s.frames,0)};
 }
@@ -2925,6 +3017,9 @@ function renderPersonalFilmFrame(job,frameIndex){
  }else if(personal.field&&segment.phase==='outro'){
   if(changed){render();resultsAt=now;resultsVisible(true)}
   job.ending=true;composeFilm(job);
+ }else if(segment.phase==='paceChart'){
+  PaceChart.draw(job.context,segment.chart,personal.art.summary,runners[personal.owner],progress);
+  return true;
  }else if(segment.phase!=='scene'){
   if(changed)render();
   if(segment.phase==='outro'&&Number.isFinite(personal.art.finishCross)){
@@ -3086,7 +3181,7 @@ async function startFilmOffline(mode,person){
 async function startFilm(){
  if(film)return;
  endFieldPreview();
- const mode=$('filmMode').value,person=selected;
+ const mode=$('filmMode').value,person=mode==='runner'?+$('giftRunner').value:selected;
  if(mode==='classic'&&!fieldClips.length){$('filmStatus').textContent='請改用全場精華（180 秒內）。';return}
  if(mode==='runner'&&!runners[person]){$('filmStatus').textContent='請先點選要製作個人回顧的跑者。';return}
  if(mode==='runner'&&+$('pacerGoal').value&&!Number.isFinite(runners[person].startPass?.crossed)){
@@ -3143,8 +3238,8 @@ function pauseFilm(){
   job.frame=requestAnimationFrame(t=>drawFilmFrame(job,t));
  }
 }
-function syncFilmSpeed(){ $('pacerOptions').hidden=$('filmMode').value!=='runner'; $('filmSpeed').disabled=!!film||['field','runner'].includes($('filmMode').value) }
-$('filmMode').onchange=syncFilmSpeed;
+function syncFilmSpeed(){ $('keepsakes').hidden=$('pacerOptions').hidden=$('filmMode').value!=='runner'; $('filmSpeed').disabled=!!film||['field','runner'].includes($('filmMode').value) }
+$('filmMode').onchange=()=>{syncFilmSpeed();render()};
 $('filmStart').onclick=startFilm;$('filmPause').onclick=pauseFilm;
 $('filmCancel').onclick=()=>{if(film)finishFilm(film,false,'此次錄製已取消。')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&film&&!film.paused&&!film.offline&&!film.starting)pauseFilm()});

@@ -47,3 +47,10 @@ test('C GPS gap: keep pacer moving without inventing a lead',()=>{
  assert.equal(pacer.at(time).delta,null);
  assert.ok(pacer.at(time).s>pacer.at(time-5000).s);
 });
+test('finish comparison subtracts displayed durations without changing the live gap',()=>{
+ for(const [elapsed,text] of [[6937222,'達標 · 快 00:04:23'],[7230071,'比目標慢 00:00:30'],[7200400,'準時達標！']]){
+  const state={elapsed,goal:7200000,finished:true,delta:7200000-elapsed};
+  assert.equal(GoldenPacer.caption(state),text);
+  assert.equal(state.delta,7200000-elapsed);
+ }
+});
